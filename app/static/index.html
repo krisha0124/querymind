@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QueryMind · Ask your store data</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b64be'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='700' fill='white' text-anchor='middle'%3EQ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Q</div>
+      <div>QueryMind<small>Ask questions about the store in plain English</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge neutral" id="model-badge">Loading…</span>
+    <a class="btn ghost sm hide-sm" href="/docs" target="_blank" rel="noopener">API docs</a>
+    <button class="btn icon-btn ghost" id="theme-toggle" type="button"></button>
+  </header>
+
+  <main class="page grid cols-main-side">
+    <div class="stack" id="main-col">
+      <section class="card ask-card">
+        <form id="ask-form" autocomplete="off">
+          <label class="field" for="question"><span>Your question</span></label>
+          <div class="ask-row">
+            <textarea id="question" rows="2" maxlength="500"
+              placeholder="e.g. Which 5 products sold the most units last year?"></textarea>
+            <button class="btn primary ask-btn" id="ask-btn" type="submit">
+              <span class="btn-label">Ask</span>
+            </button>
+          </div>
+          <div class="row between ask-meta">
+            <div class="row" id="examples" aria-label="Example questions"></div>
+            <span class="small muted"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to ask</span>
+          </div>
+        </form>
+      </section>
+
+      <section id="result" aria-live="polite">
+        <div class="card empty-state">
+          <div class="empty">
+            <strong>Ask anything about customers, products and orders</strong>
+            QueryMind writes the SQL, checks it is safe, runs it on a read-only connection and shows you the answer.
+          </div>
+          <ol class="how">
+            <li><b>Screen</b><span>Questions are checked for prompt-injection attempts first.</span></li>
+            <li><b>Generate</b><span>Gemini writes SQL using only the tables listed on the right.</span></li>
+            <li><b>Validate</b><span>The SQL is parsed: read-only, allowed tables and columns, row limit.</span></li>
+            <li><b>Run</b><span>A read-only database role runs it with a timeout. Errors go back to the model to fix.</span></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>Data available</h2>
+            <p class="card-sub">Only these tables and columns are visible to the model</p>
+          </div>
+        </div>
+        <div id="schema" class="schema"><div class="muted small">Loading schema…</div></div>
+      </section>
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Recent questions</h2><p class="card-sub">Stored in this browser</p></div>
+          <button class="btn ghost sm" id="clear-history" type="button">Clear</button>
+        </div>
+        <ul id="history" class="history"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

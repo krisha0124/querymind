@@ -1,8 +1,11 @@
 import logging
 from contextlib import asynccontextmanager
 from functools import partial
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
@@ -33,6 +36,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="QueryMind", description="Natural-language to SQL over an e-commerce database", lifespan=lifespan)
 
+STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def ui() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
 
 class QueryRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000, examples=["Top 5 customers by total spend in 2025"])
@@ -47,6 +58,7 @@ class QueryResponse(BaseModel):
     status: str
     question: str
     sql: str | None
+    sql_pretty: str | None
     columns: list[str]
     rows: list[list]
     row_count: int
@@ -57,7 +69,7 @@ class QueryResponse(BaseModel):
 
 def _to_response(r: PipelineResult) -> QueryResponse:
     return QueryResponse(
-        status=r.status, question=r.question, sql=r.sql, columns=r.columns, rows=r.rows,
+        status=r.status, question=r.question, sql=r.sql, sql_pretty=r.sql_pretty, columns=r.columns, rows=r.rows,
         row_count=len(r.rows), truncated=r.truncated, reasons=r.reasons,
         attempts=[AttemptOut(sql=a.sql, error=a.error) for a in r.attempts],
     )
@@ -66,6 +78,12 @@ def _to_response(r: PipelineResult) -> QueryResponse:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/info")
+def info(settings: Settings = Depends(get_settings)) -> dict:
+    return {"model": settings.llm_model, "max_rows": settings.max_rows, "max_retries": settings.max_retries,
+            "statement_timeout_ms": settings.statement_timeout_ms}
 
 
 @app.get("/schema")

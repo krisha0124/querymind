@@ -16,6 +16,7 @@ allowed near the database:
 The validator returns the rewritten, fully qualified SQL; that - not the raw
 model output - is what gets executed.
 """
+import re
 from dataclasses import dataclass
 
 import sqlglot
@@ -46,9 +47,23 @@ class ValidationError(Exception):
 
 @dataclass
 class ValidatedQuery:
-    sql: str
+    sql: str            # fully qualified SQL that is executed
     tables: list[str]
     limit_applied: int
+    pretty: str = ""    # same query, formatted for people to read
+
+
+_SIMPLE_IDENT = re.compile(r"^[a-z_][a-z0-9_]*$")
+_KEYWORDS = {k.upper() for k in sqlglot.tokens.Tokenizer.KEYWORDS}
+
+
+def readable_sql(tree: exp.Expression) -> str:
+    """Pretty-print with quotes dropped from identifiers that don't need them."""
+    tree = tree.copy()
+    for ident in tree.find_all(exp.Identifier):
+        if _SIMPLE_IDENT.match(ident.name) and ident.name.upper() not in _KEYWORDS:
+            ident.set("quoted", False)
+    return tree.sql(DIALECT, pretty=True)
 
 
 def _function_name(fn: exp.Func) -> str:
@@ -111,7 +126,8 @@ def validate_sql(
         raise ValidationError(f"column check failed: {e}") from e
 
     qualified = _enforce_limit(qualified, max_rows)
-    return ValidatedQuery(sql=qualified.sql(DIALECT), tables=sorted(used_tables), limit_applied=max_rows)
+    return ValidatedQuery(sql=qualified.sql(DIALECT), tables=sorted(used_tables), limit_applied=max_rows,
+                          pretty=readable_sql(qualified))
 
 
 def _enforce_limit(tree: exp.Query, max_rows: int) -> exp.Query:

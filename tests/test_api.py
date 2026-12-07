@@ -20,3 +20,18 @@ def test_query_endpoint(schema):
         assert r.json()["status"] == "blocked"
 
         assert "admin_users" not in client.get("/schema").json()["tables"]
+
+
+def test_ui_and_info(schema):
+    app.state.schema = schema
+    app.state.generator = ScriptedGenerator(["```sql\nSELECT name FROM products\n```"])
+    app.state.executor = lambda sql: QueryResult(columns=["name"], rows=[["x"]], truncated=False)
+    with TestClient(app) as client:
+        page = client.get("/")
+        assert page.status_code == 200 and "QueryMind" in page.text
+        assert client.get("/static/app.js").status_code == 200
+        assert client.get("/static/ui.js").status_code == 200
+        info = client.get("/info").json()
+        assert {"model", "max_rows", "max_retries"} <= set(info)
+        body = client.post("/query", json={"question": "product names"}).json()
+        assert body["sql_pretty"].startswith("SELECT") and '"' not in body["sql_pretty"]

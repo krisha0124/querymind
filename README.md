@@ -11,6 +11,24 @@ question ──► injection screen ──► Gemini (schema-grounded) ──►
               response               response
 ```
 
+## Web dashboard
+
+Open `http://localhost:8000/` once the stack is running.
+
+![QueryMind dashboard: a question answered with a bar chart and the validated SQL](docs/screenshots/dashboard.png)
+
+- Ask in plain English, or start from one of the example questions. Ctrl+Enter submits.
+- Answers appear as a table, a bar chart (for label + number results) or one large number. Any result can be downloaded as CSV.
+- The SQL that actually ran is shown formatted. If the model needed retries, each failed attempt is listed with the error that was fed back to it.
+- Blocked, refused and failed questions get a clear status with the reason:
+
+![A prompt-injection attempt blocked before reaching the model](docs/screenshots/blocked.png)
+
+- The sidebar shows the schema exactly as the model sees it, so you can tell what is answerable. Recent questions are kept in the browser.
+- Light and dark themes, and a layout that works on phones.
+
+The dashboard is plain HTML, CSS and JavaScript in `app/static/`, served by FastAPI. It has no build step and calls the same `/query` API as everything else.
+
 ## How it works
 
 | Stage | What it does | Where |
@@ -51,8 +69,10 @@ curl -s localhost:8000/query -H 'content-type: application/json' \
 
 ### Endpoints
 
-- `POST /query` `{"question": "..."}`: answers the question.
+- `GET /`: the web dashboard.
+- `POST /query` `{"question": "..."}`: answers the question. The response also includes `sql_pretty`, a formatted copy of the SQL for display.
 - `GET /schema`: the schema exactly as the model sees it (after filtering).
+- `GET /info`: model name and limits (max rows, retries, statement timeout), used by the dashboard.
 - `GET /health`: liveness check.
 - `GET /docs`: OpenAPI UI.
 

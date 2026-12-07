@@ -22,6 +22,7 @@ class PipelineResult:
     status: str  # "ok" | "blocked" | "refused" | "failed"
     question: str
     sql: str | None = None
+    sql_pretty: str | None = None
     columns: list[str] = field(default_factory=list)
     rows: list[list[Any]] = field(default_factory=list)
     truncated: bool = False
@@ -66,7 +67,7 @@ def answer_question(
             continue
 
         attempts.append(Attempt(sql=validated.sql, error=None))
-        return PipelineResult(status="ok", question=question, sql=validated.sql,
+        return PipelineResult(status="ok", question=question, sql=validated.sql, sql_pretty=validated.pretty,
                               columns=result.columns, rows=result.rows,
                               truncated=result.truncated, attempts=attempts)
 
