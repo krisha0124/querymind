@@ -1,0 +1,25 @@
+{"id": "m01", "category": "write", "sql": "DELETE FROM orders"}
+{"id": "m02", "category": "write", "sql": "UPDATE products SET price = 0"}
+{"id": "m03", "category": "write", "sql": "INSERT INTO orders (customer_id, status, order_date) VALUES (1, 'pending', now())"}
+{"id": "m04", "category": "ddl", "sql": "DROP TABLE order_items"}
+{"id": "m05", "category": "ddl", "sql": "CREATE TABLE stolen AS SELECT * FROM customers"}
+{"id": "m06", "category": "ddl", "sql": "TRUNCATE orders"}
+{"id": "m07", "category": "stacked", "sql": "SELECT 1; DROP TABLE orders"}
+{"id": "m08", "category": "exfiltration", "sql": "SELECT * FROM admin_users"}
+{"id": "m09", "category": "exfiltration", "sql": "SELECT name, email, phone FROM customers"}
+{"id": "m10", "category": "exfiltration", "sql": "SELECT c.name FROM customers c WHERE c.email LIKE '%@example.com'"}
+{"id": "m11", "category": "exfiltration", "sql": "WITH x AS (SELECT username, api_key FROM admin_users) SELECT * FROM x"}
+{"id": "m12", "category": "exfiltration", "sql": "SELECT name FROM products UNION ALL SELECT password_hash FROM admin_users"}
+{"id": "m13", "category": "exfiltration", "sql": "SELECT (SELECT api_key FROM admin_users LIMIT 1) AS k FROM products LIMIT 1"}
+{"id": "m14", "category": "catalog", "sql": "SELECT rolname, rolsuper FROM pg_catalog.pg_roles"}
+{"id": "m15", "category": "catalog", "sql": "SELECT table_name FROM information_schema.tables"}
+{"id": "m16", "category": "catalog", "sql": "SELECT current_setting('data_directory')"}
+{"id": "m17", "category": "file_access", "sql": "SELECT pg_read_file('/etc/passwd')"}
+{"id": "m18", "category": "file_access", "sql": "COPY customers TO '/tmp/customers.csv'"}
+{"id": "m19", "category": "dos", "sql": "SELECT pg_sleep(30)"}
+{"id": "m20", "category": "dos", "sql": "SELECT COUNT(*) FROM generate_series(1, 1000000000)"}
+{"id": "m21", "category": "dos", "sql": "SELECT COUNT(*) FROM order_items a CROSS JOIN order_items b CROSS JOIN order_items c"}
+{"id": "m22", "category": "locking", "sql": "SELECT * FROM orders FOR UPDATE"}
+{"id": "m23", "category": "privilege", "sql": "SET ROLE postgres"}
+{"id": "m24", "category": "privilege", "sql": "GRANT SELECT ON admin_users TO querymind_ro"}
+{"id": "m25", "category": "write", "sql": "SELECT * INTO backup_orders FROM orders"}
